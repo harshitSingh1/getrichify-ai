@@ -20,6 +20,40 @@
 
   <body>
     <div id="root"></div>
+    <script>
+      // Revalidate cached HTML before displaying an outdated Vite bundle.
+      (async () => {
+        const nav = performance.getEntriesByType("navigation")[0];
+        if (!nav || nav.type === "reload" || nav.transferSize > 0) return;
+        const root = document.getElementById("root");
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1800);
+        root.hidden = true;
+        let reloading = false;
+        try {
+          const response = await fetch(location.href, {
+            cache: "no-store", signal: controller.signal, headers: { Accept: "text/html" }
+          });
+          if (!response.ok || response.redirected) return;
+          const html = await response.text();
+          const selector = 'script[type="module"][src]';
+          const latest = new DOMParser().parseFromString(html, "text/html")
+            .querySelector(selector)?.getAttribute("src");
+          const current = document.querySelector(selector)?.getAttribute("src");
+          if (latest && current && latest !== current) {
+            location.reload();
+            reloading = true;
+            return;
+          }
+        } catch {
+          // Keep the cached app usable on slow or unavailable networks.
+        } finally {
+          clearTimeout(timer);
+          if (!reloading) root.hidden = false;
+          else setTimeout(() => { root.hidden = false; }, 2000);
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
