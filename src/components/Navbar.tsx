@@ -11,7 +11,6 @@ export const Navbar = () => {
   const { isMuted, toggleMute, isPlaying } = useMusic();
 
   const links = [
-    { to: "/", label: "Home" },
     { to: "/chat", label: "Chat" },
     { to: "/patch-notes", label: "Patch Notes" },
     { to: "/wheel", label: "Destiny Wheel" },
@@ -26,7 +25,7 @@ export const Navbar = () => {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-christmas-snow/10">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="hover:opacity-80 transition-opacity">
+          <Link to="/" aria-label="GetRichify home" onClick={() => setIsOpen(false)} className="hover:opacity-80 transition-opacity">
             <Logo />
           </Link>
 

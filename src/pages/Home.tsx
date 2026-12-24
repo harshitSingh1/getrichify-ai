@@ -4,6 +4,45 @@ import { Snowfall } from "@/components/Snowfall";
 import { Sparkles, Gift, TreePine, Star, ArrowRight } from "lucide-react";
 import capitalistCat from "@/assets/capitalist-cat.png";
 
+function SantaBanner() {
+  return (
+    <div className="relative max-w-4xl mx-auto mb-8 isolate">
+      <div className="absolute inset-0 -z-10 rounded-full bg-emerald-500/15 blur-3xl" />
+      <svg aria-hidden="true" viewBox="0 0 360 180" className="relative z-10 mx-auto w-[min(82%,360px)] -mb-5 drop-shadow-lg">
+        <g fill="#ffd478">
+          <path d="M46 57l5 17 16 5-16 5-5 17-5-17-16-5 16-5zM301 89l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
+          <circle cx="80" cy="110" r="4"/><circle cx="276" cy="52" r="4"/>
+        </g>
+        <path fill="#bc1837" d="M43 164Q68 114 180 117T317 164Z"/>
+        <path fill="#fff6e5" d="M116 83Q83 113 113 133Q110 156 145 157Q180 194 215 157Q250 156 247 133Q277 113 244 83Z"/>
+        <rect x="123" y="66" width="114" height="74" rx="36" fill="#ffbc90"/>
+        <g fill="#f88476"><ellipse cx="144" cy="114" rx="11" ry="6"/><ellipse cx="216" cy="114" rx="11" ry="6"/></g>
+        <circle cx="157" cy="101" r="5" fill="#371d28"/>
+        <path d="M195 103q7-9 15-2" stroke="#371d28" strokeWidth="5" fill="none" strokeLinecap="round"/>
+        <ellipse cx="180" cy="133" rx="14" ry="12" fill="#802333"/>
+        <path fill="white" d="M180 116C150 101 152 131 127 124Q149 151 180 129Q211 151 233 124C208 131 210 101 180 116"/>
+        <ellipse cx="180" cy="116" rx="13" ry="9" fill="#f06b5d"/>
+        <path fill="#ef3348" d="M113 73Q123 -8 217 9Q261 13 266 65L224 39L242 78Z"/>
+        <path fill="#be1939" d="M225 39L205 77L241 77Z"/>
+        <g fill="white">
+          <rect x="107" y="62" width="145" height="25" rx="13"/>
+          <circle cx="265" cy="68" r="17"/>
+        </g>
+        {[0, 1].map(side => (
+          <g key={side} transform={side ? "translate(360 0) scale(-1 1)" : undefined}>
+            <rect x="53" y="133" width="39" height="27" rx="12" fill="#fff5df"/>
+            <path d="M47 168C38 135 80 133 84 149C99 136 108 161 85 166Q80 181 59 178Z" fill="#e62c45" stroke="#991b36" strokeWidth="3"/>
+          </g>
+        ))}
+      </svg>
+      <h1 className="relative rounded-[1.5rem] border-4 border-amber-300 bg-[#fff3d8] py-7 px-2 text-[clamp(1.45rem,6.6vw,4.8rem)] leading-[1.04] tracking-tight font-black text-[#093e36] shadow-[0_7px_0_#ba7129,0_22px_48px_#0005]">
+        Turn Your Ideas Into{" "}
+        <span className="block text-[#bd1c39]">Billion Dollar Startups</span>
+      </h1>
+    </div>
+  );
+}
+
 export default function Home() {
   const navigate = useNavigate();
 
@@ -11,23 +50,13 @@ export default function Home() {
     <div className="min-h-screen relative overflow-hidden">
       <Snowfall />
 
-      <div className="relative z-10 container mx-auto px-4 pt-32 pb-20">
+      <div className="relative z-10 container mx-auto px-4 pt-24 pb-20">
         <div className="max-w-6xl mx-auto">
           {/* Hero Section */}
           <div className="text-center mb-20 animate-slide-in">
-            {/* Decorative badge */}
-            <div className="inline-flex items-center gap-2 bg-christmas-red/20 px-4 py-2 rounded-full border border-christmas-red/30 mb-6">
-              <Star className="w-4 h-4 text-christmas-gold animate-twinkle" />
-              <span className="text-sm font-medium text-christmas-snow">Holiday Special Edition</span>
-              <Star className="w-4 h-4 text-christmas-gold animate-twinkle" style={{ animationDelay: "1s" }} />
-            </div>
-
-            <h1 className="page-heading mb-6 gradient-text christmas-glow">
-              Turn Your Ideas Into Billion Dollar Startups
-            </h1>
-            <p className="text-xl md:text-2xl text-muted-foreground mb-10 max-w-3xl mx-auto leading-relaxed">
-              Our AI transforms any concept into an exaggerated, hilarious startup pitch. 
-              The more ridiculous your input, the funnier the output.
+            <SantaBanner />
+            <p className="text-lg md:text-xl text-muted-foreground mb-7 max-w-xl mx-auto leading-relaxed">
+              Give Santa your wildest idea. Get a startup pitch so convincing, even the elves might invest.
             </p>
             <Button
               onClick={() => navigate("/chat")}
