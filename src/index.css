@@ -132,3 +132,21 @@
     @apply bg-background text-foreground;
   }
 }
+
+.chat-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-color: #dca958 #ffffff08;
+  scrollbar-width: thin;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .chat-scroll { scrollbar-color: auto; scrollbar-width: auto; }
+  .chat-scroll::-webkit-scrollbar { width: 10px; }
+  .chat-scroll::-webkit-scrollbar-track { margin-block: 16px; }
+  .chat-scroll::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 99px;
+    background: linear-gradient(#ffe3a2, #b87839) padding-box;
+  }
+  .chat-scroll::-webkit-scrollbar-thumb:hover { background: #ffe3a2 padding-box; }
+}

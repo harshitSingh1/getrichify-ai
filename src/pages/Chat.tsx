@@ -15,6 +15,30 @@ interface Message {
   content: string;
 }
 
+const updates = [
+  "🍳 Something’s cooking…",
+  "🍜 Adding Maggi masala…",
+  "📞 Contacting Elon Musk…",
+  "📵 Straight to voicemail. Calling Santa…",
+  "📈 Stretching the revenue graph…",
+  "🦄 Teaching a horse to pitch as a unicorn…",
+];
+
+function PitchLoader() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setStep(i => (i + 1) % updates.length), 2200);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div role="status" className="flex items-center gap-3 w-fit rounded-2xl border border-christmas-green/30 bg-christmas-green/20 p-4">
+      <Sparkles className="shrink-0 text-christmas-gold motion-safe:animate-pulse" />
+      <span key={step} className="motion-safe:animate-pop-in">{updates[step]}</span>
+    </div>
+  );
+}
+
 export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -162,7 +186,7 @@ export default function Chat() {
 
 
           {/* Messages */}
-          <Card className="frosted-glass p-6 mb-6 min-h-[500px] max-h-[600px] overflow-y-auto">
+          <Card className="chat-scroll frosted-glass p-6 mb-6 min-h-[500px] max-h-[600px] overflow-y-auto">
             {messages.length === 0 ? (
               <div className="text-center text-muted-foreground py-20">
                 <Gift className="w-16 h-16 mx-auto mb-4 text-christmas-gold animate-float" />
@@ -187,17 +211,7 @@ export default function Chat() {
                     </div>
                   </div>
                 ))}
-                {isLoading && (
-                  <div className="flex justify-start">
-                    <div className="bg-gradient-to-br from-christmas-green/30 to-christmas-pine/30 border border-christmas-green/30 p-4 rounded-2xl">
-                      <div className="flex gap-2">
-                        <div className="w-2 h-2 bg-christmas-gold rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-christmas-gold rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
-                        <div className="w-2 h-2 bg-christmas-gold rounded-full animate-bounce" style={{ animationDelay: "0.4s" }}></div>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {isLoading && <PitchLoader />}
                 <div ref={messagesEndRef} />
               </div>
             )}

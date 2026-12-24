@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Snowfall } from "@/components/Snowfall";
@@ -19,40 +19,38 @@ const fates = [
   "LinkedIn for North Pole workers 🧝💼",
   "Therapy sessions for ornaments 🎄💭",
   "Gym membership for gingerbread men 🏃💪",
+  "You sell bottled fog. Investors love the cloud strategy. 🌫️",
+  "Your Maggi delivery startup promises two minutes. It’s been six months. 🍜",
+  "Santa buys your cookie app. You accept all cookies. 🍪",
+  "Your AI replaces you and immediately asks for a raise. 🤖",
+  "You launch a gym for founders. Everyone skips leg day to pitch. 🏋️",
+  "Your first paying customer is Mum. She wants 51%. 👑",
 ];
 
 export default function Wheel() {
+  const [winner, setWinner] = useState<number | null>(null);
   const [spinning, setSpinning] = useState(false);
-  const [result, setResult] = useState("");
   const [rotation, setRotation] = useState(0);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const sector = 360 / fates.length;
+  const result = !spinning && winner !== null ? fates[winner] : null;
+
+  useEffect(() => {
+    if (result) {
+      resultRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        block: "nearest",
+      });
+    }
+  }, [result]);
 
   const spin = () => {
     if (spinning) return;
-
+    const index = Math.floor(Math.random() * fates.length);
+    setWinner(index);
     setSpinning(true);
-    setResult("");
-
-    const spins = 5 + Math.random() * 3;
-    const degrees = spins * 360 + Math.random() * 360;
-    setRotation(degrees);
-
-    setTimeout(() => {
-      const randomFate = fates[Math.floor(Math.random() * fates.length)];
-      setResult(randomFate);
-      setSpinning(false);
-
-      // Festive confetti effect
-      for (let i = 0; i < 50; i++) {
-        const confetti = document.createElement("div");
-        confetti.textContent = ["🎄", "🎁", "⭐", "❄️", "🔔"][Math.floor(Math.random() * 5)];
-        confetti.className = "fixed text-4xl pointer-events-none";
-        confetti.style.left = `${Math.random() * 100}%`;
-        confetti.style.top = "50%";
-        confetti.style.animation = `snowfall ${1 + Math.random()}s linear forwards`;
-        document.body.appendChild(confetti);
-        setTimeout(() => confetti.remove(), 2000);
-      }
-    }, 3000);
+    // Sector zero starts centered under the stationary pointer.
+    setRotation(previous => previous + 6 * 360 + (360 - index * sector - previous % 360 + 360) % 360);
   };
 
   return (
@@ -85,40 +83,28 @@ export default function Wheel() {
               <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-christmas-red via-christmas-gold to-christmas-green opacity-30 blur-xl animate-glow-pulse" />
               
               <div
-                className="w-80 h-80 rounded-full border-8 border-christmas-gold shadow-card bg-gradient-to-br from-card to-christmas-midnight relative overflow-hidden transition-transform duration-[3000ms] ease-out"
+                aria-hidden="true"
+                onTransitionEnd={event => {
+                  if (event.target === event.currentTarget && event.propertyName === "transform") {
+                    setSpinning(false);
+                  }
+                }}
+                className="relative w-[min(80vw,24rem)] aspect-square rounded-full border-8 border-christmas-gold overflow-hidden transition-transform duration-[4600ms] ease-[cubic-bezier(.15,.65,.12,1)] motion-reduce:duration-[1ms]"
                 style={{
                   transform: `rotate(${rotation}deg)`,
+                  background: `repeating-conic-gradient(from ${-sector / 2}deg, #b32040 0 ${sector - .5}deg, #ffe0a0 0 ${sector}deg, #076354 0 ${2 * sector - .5}deg, #ffe0a0 0 ${2 * sector}deg)`,
                   boxShadow: "0 0 40px hsl(var(--christmas-gold) / 0.3), inset 0 0 60px hsl(var(--christmas-midnight) / 0.5)",
                 }}
               >
-                {/* Wheel segments */}
-                {fates.map((_, i) => {
-                  const angle = (360 / fates.length) * i;
-                  const isRed = i % 2 === 0;
-                  return (
-                    <div
-                      key={i}
-                      className="absolute top-1/2 left-1/2 origin-left"
-                      style={{
-                        transform: `rotate(${angle}deg)`,
-                        width: '50%',
-                        height: '3px',
-                      }}
-                    >
-                      <div 
-                        className="w-full h-full"
-                        style={{
-                          background: isRed 
-                            ? `hsl(var(--christmas-red))` 
-                            : `hsl(var(--christmas-green))`,
-                          boxShadow: isRed 
-                            ? "0 0 10px hsl(var(--christmas-red) / 0.5)"
-                            : "0 0 10px hsl(var(--christmas-green) / 0.5)",
-                        }}
-                      />
-                    </div>
-                  );
-                })}
+                {fates.map((fate, i) => (
+                  <span
+                    key={fate}
+                    className="absolute inset-0 pt-[10%] text-white font-extrabold text-lg sm:text-xl drop-shadow-md"
+                    style={{ transform: `rotate(${i * sector}deg)` }}
+                  >
+                    {i + 1}
+                  </span>
+                ))}
                 
                 {/* Center circle */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-gradient-gold border-4 border-christmas-snow flex items-center justify-center shadow-gold">
@@ -141,13 +127,13 @@ export default function Wheel() {
 
           {/* Result */}
           {result && (
-            <Card className="festive-card border-christmas-gold/50 shadow-gold p-8 animate-pop-in">
+            <Card ref={resultRef} role="status" className="scroll-mb-16 festive-card border-christmas-gold/50 shadow-gold p-8 motion-safe:animate-pop-in">
               <h2 className="text-2xl font-bold mb-4 text-christmas-gold flex items-center justify-center gap-2">
                 <Star className="w-6 h-6 animate-twinkle" />
                 Your Destiny
                 <Star className="w-6 h-6 animate-twinkle" style={{ animationDelay: "0.5s" }} />
               </h2>
-              <p className="text-3xl font-bold gradient-text mb-4">{result}</p>
+              <p className="text-3xl font-bold gradient-text mb-4">#{Number(winner) + 1} · {result}</p>
               <p className="text-muted-foreground">
                 Time to make it a reality
               </p>
@@ -166,7 +152,7 @@ export default function Wheel() {
                   key={i}
                   className="festive-card p-4 hover:border-christmas-gold/40 transition-all duration-300"
                 >
-                  <p className="font-medium text-christmas-snow">{fate}</p>
+                  <p className="font-medium text-christmas-snow"><strong className="text-christmas-gold mr-2">{i + 1}.</strong>{fate}</p>
                 </Card>
               ))}
             </div>
